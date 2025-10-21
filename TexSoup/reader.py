@@ -156,13 +156,13 @@ def tokenize_line_comment(text):
 
 @token('argument')
 def tokenize_argument(text):
+    for delim in ARG_TOKENS:
+        if text.startswith(delim):
+            return text.forward(len(delim))
     """Process both optional and required arguments.
 
     :param Buffer text: iterator over line, with current position
     """
-    for delim in ARG_TOKENS:
-        if text.startswith(delim):
-            return text.forward(len(delim))
 
 
 @token('math')
