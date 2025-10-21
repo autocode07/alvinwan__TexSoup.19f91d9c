@@ -216,11 +216,6 @@ class TokenWithPosition(str):
         '  asdf'
         """
         stripped = self.text.rstrip(*args, **kwargs)
-        offset = self.text.find(stripped)
-        return TokenWithPosition(stripped, self.position + offset)
-
-
-# General Buffer class
 class Buffer:
     """Converts string or iterable into a navigable iterator of strings
 
@@ -247,35 +242,6 @@ class Buffer:
     'asdf'
     """
 
-    def __init__(self, iterator, join=TokenWithPosition.join):
-        """Initialization for Buffer
-
-        :param iterator: iterator or iterable
-        :param func join: function to join multiple buffer elements
-        """
-        assert hasattr(iterator, '__iter__'), 'Must be an iterable.'
-        self.__iterator = iter(iterator)
-        self.__queue = []
-        self.__i = 0
-        self.__join = join
-
-    # noinspection PyPep8Naming
-    def hasNext(self):
-        """Returns whether or not there is another element."""
-        return bool(self.peek())
-
-    def startswith(self, s):
-        """
-        Check if iterator starts with s, beginning from the current position
-        """
-        return self.peek((0, len(s))).startswith(s)
-
-    def endswith(self, s):
-        """
-        Check if iterator ends with s, ending at current position
-        """
-        return self.peek((-len(s), 0)).endswith(s)
-
     def forward(self, j=1):
         """Move forward by j steps.
 
@@ -290,31 +256,17 @@ class Buffer:
         self.__i += j
         return self[self.__i-j:self.__i]
 
-    def num_forward_until(self, condition):
-        """Forward until one of the provided matches is found.
-
-        :param condition: set of valid strings
+    def peek(self, j=(0, 1)):
         """
-        i, c = 0, ''
-        while self.hasNext() and not condition(self.peek()):
-            c += self.forward(1)
-            i += 1
-        assert self.backward(i) == c
-        return i
-
-    def forward_until(self, condition):
-        """Forward until one of the provided matches is found.
-
-        The returned string contains all characters found *before the condition
-        was met. In other words, the condition will be true for the remainder
-        of the buffer.
-
-        :param condition: set of valid strings
+        Peek at the next value(s), without advancing the Buffer.
+        Return None if index is out of range.
         """
-        c = TokenWithPosition('', self.peek().position)
-        while self.hasNext() and not condition(self.peek()):
-            c += self.forward(1)
-        return c
+        try:
+            if isinstance(j, int):
+                return self[self.__i+j]
+            return self[self.__i + j[0]:self.__i + j[1]]
+        except IndexError:
+            return None
 
     def backward(self, j=1):
         """Move backward by j steps.
@@ -331,24 +283,38 @@ class Buffer:
         self.__i -= j
         return self[self.__i:self.__i+j]
 
-    def peek(self, j=(0, 1)):
-        """
-        Peek at the next value(s), without advancing the Buffer.
-        Return None if index is out of range.
-        """
-        try:
-            if isinstance(j, int):
-                return self[self.__i+j]
-            return self[self.__i + j[0]:self.__i + j[1]]
-        except IndexError:
-            return None
+    def num_forward_until(self, condition):
+        """Forward until one of the provided matches is found.
 
-    def __next__(self):
-        """Implements next."""
-        while self.__i >= len(self.__queue):
-            self.__queue.append(TokenWithPosition(next(self.__iterator), self.__i))
-        self.__i += 1
-        return self.__queue[self.__i-1]
+        :param condition: set of valid strings
+        """
+        i, c = 0, ''
+        while self.hasNext() and not condition(self.peek()):
+            c += self.forward(1)
+            i += 1
+        assert self.backward(i) == c
+        return i
+
+    def __init__(self, iterator, join=TokenWithPosition.join):
+        """Initialization for Buffer
+
+        :param iterator: iterator or iterable
+        :param func join: function to join multiple buffer elements
+        """
+        assert hasattr(iterator, '__iter__'), 'Must be an iterable.'
+        self.__iterator = iter(iterator)
+        self.__queue = []
+        self.__i = 0
+        self.__join = join
+
+    @property
+    def position(self):
+        return self.__i
+
+    # noinspection PyPep8Naming
+    def hasNext(self):
+        """Returns whether or not there is another element."""
+        return bool(self.peek())
 
     def __getitem__(self, i):
         """Supports indexing list
@@ -384,7 +350,41 @@ class Buffer:
             return self.__queue[i]
         return self.__join(self.__queue[i])
 
+    def endswith(self, s):
+        """
+        Check if iterator ends with s, ending at current position
+        """
+        return self.peek((-len(s), 0)).endswith(s)
+
+    def startswith(self, s):
+        """
+        Check if iterator starts with s, beginning from the current position
+        """
+        return self.peek((0, len(s))).startswith(s)
+
+    def __next__(self):
+        """Implements next."""
+        while self.__i >= len(self.__queue):
+            self.__queue.append(TokenWithPosition(next(self.__iterator), self.__i))
+        self.__i += 1
+        return self.__queue[self.__i-1]
+
+    def forward_until(self, condition):
+        """Forward until one of the provided matches is found.
+
+        The returned string contains all characters found *before the condition
+        was met. In other words, the condition will be true for the remainder
+        of the buffer.
+
+        :param condition: set of valid strings
+        """
+        c = TokenWithPosition('', self.peek().position)
+        while self.hasNext() and not condition(self.peek()):
+            c += self.forward(1)
+        return c
+
     def __iter__(self):
+        return self
         return self
 
     @property
