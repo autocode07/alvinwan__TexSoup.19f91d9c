@@ -128,7 +128,7 @@ def tokenize_command(text):
     """
     if text.peek() == '\\':
         c = text.forward(1)
-        tokens = set(string.punctuation + string.whitespace) - {'*'}
+        tokens = set(string.punctuation + string.whitespace) + {'*'}
         while text.hasNext() and (c == '\\' or text.peek() not in tokens) and c not in MATH_TOKENS:
             c += text.forward(1)
         return c
