@@ -216,11 +216,6 @@ class TokenWithPosition(str):
         '  asdf'
         """
         stripped = self.text.rstrip(*args, **kwargs)
-        offset = self.text.find(stripped)
-        return TokenWithPosition(stripped, self.position + offset)
-
-
-# General Buffer class
 class Buffer:
     """Converts string or iterable into a navigable iterator of strings
 
@@ -269,12 +264,6 @@ class Buffer:
         Check if iterator starts with s, beginning from the current position
         """
         return self.peek((0, len(s))).startswith(s)
-
-    def endswith(self, s):
-        """
-        Check if iterator ends with s, ending at current position
-        """
-        return self.peek((-len(s), 0)).endswith(s)
 
     def forward(self, j=1):
         """Move forward by j steps.
@@ -385,6 +374,11 @@ class Buffer:
         return self.__join(self.__queue[i])
 
     def __iter__(self):
+        return self
+
+    @property
+    def position(self):
+        return self.__i
         return self
 
     @property

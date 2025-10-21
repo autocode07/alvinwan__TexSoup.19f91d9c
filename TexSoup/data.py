@@ -225,7 +225,8 @@ class TexNode(object):
 
     @name.setter
     def name(self, name):
-        self.expr.name = name
+        """TODO: Implement this function"""
+        pass
 
     @property
     def string(self):
