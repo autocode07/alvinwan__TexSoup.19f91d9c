@@ -72,14 +72,52 @@ class TexNode(object):
         return self.contents
 
     def __match__(self, name=None, attrs=()):
-        r"""Check if given attributes match current object
+        """Check if given attributes match current object
 
         >>> from TexSoup import TexSoup
-        >>> soup = TexSoup(r'\ref{hello}\ref{hello}\ref{hello}\ref{nono}')
-        >>> soup.count(r'\ref{hello}')
+        >>> soup = TexSoup(r'\\ref{hello}\\ref{hello}\\ref{hello}\\ref{nono}')
+        >>> soup.count(r'\\ref{hello}')
         3
         """
-        return self.expr.__match__(name, attrs)
+        # If no criteria provided, match everything
+        if name is None and not attrs:
+            return True
+    
+        # Check name matching
+        if name is not None:
+            # Handle LaTeX command syntax - remove leading backslashes for comparison
+            clean_name = name.lstrip('\\')
+            node_name = self.name
+        
+            # First try exact name match
+            if clean_name == node_name:
+                # If the name includes arguments (like \ref{hello}), check for argument match too
+                if '{' in name and '}' in name:
+                    # Extract the argument from the search pattern
+                    arg_start = name.find('{')
+                    arg_end = name.rfind('}')
+                    if arg_start != -1 and arg_end != -1:
+                        expected_arg = name[arg_start+1:arg_end]
+                        # Check if this node has matching arguments
+                        if hasattr(self.expr, 'args') and self.expr.args:
+                            # Check if any argument matches
+                            for arg in self.expr.args:
+                                if hasattr(arg, 'value') and str(arg.value) == expected_arg:
+                                    return True
+                            return False
+                return True
+        
+            # If name doesn't match, return False
+            return False
+    
+        # If we get here, name was None, so check attrs
+        # For this implementation, we'll treat attrs as a simple attribute check
+        if attrs:
+            for attr_name, attr_value in attrs:
+                if not hasattr(self, attr_name) or getattr(self, attr_name) != attr_value:
+                    return False
+    
+        return True
 
     def __repr__(self):
         """Interpreter representation"""
