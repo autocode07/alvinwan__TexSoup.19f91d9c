@@ -34,13 +34,19 @@ class TokenWithPosition(str):
         :param text: The original string
         :param position: Position in the original buffer
         """
-        self = str.__new__(cls, text)
         if isinstance(text, TokenWithPosition):
-            self.text, self.position = text.text, text.position
+            actual_text = text.text
+            if position is None:
+                position = text.position
         else:
-            self.text = text
-            self.position = position
-        return self
+            actual_text = text
+            if position is None:
+                position = 0
+    
+        instance = str.__new__(cls, actual_text)
+        instance.text = actual_text
+        instance.position = position
+        return instance
 
     def __repr__(self):
         return repr(self.text)
