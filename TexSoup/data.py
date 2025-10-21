@@ -1163,17 +1163,19 @@ class TexArgs(list):
         return self.all.pop(j)
 
     def reverse(self):
-        r"""Reverse both the list and the proxy `.all`.
+        """Reverse both the list and the proxy `.all`.
 
-        >>> args = TexArgs(['\n', RArg('arg1'), OArg('arg2')])
+        >>> args = TexArgs(['\\n', RArg('arg1'), OArg('arg2')])
         >>> args.reverse()
         >>> args.all
-        [OArg('arg2'), RArg('arg1'), '\n']
+        [OArg('arg2'), RArg('arg1'), '\\n']
         >>> args
         [OArg('arg2'), RArg('arg1')]
         """
-        super().reverse()
-        self.all.reverse()
+        # Reverse the main list (self._list)
+        self._list.reverse()
+        # Reverse the all list  
+        self._all.reverse()
 
     def sort(self):
         r"""Sort both the list and the proxy `.all`.
