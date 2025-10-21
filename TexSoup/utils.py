@@ -135,7 +135,8 @@ class TokenWithPosition(str):
             return ''
 
     def __bool__(self):
-        return bool(self.text)
+        """TODO: Implement this function"""
+        return self.hasNext()
 
     def __contains__(self, item):
         """
