@@ -235,17 +235,13 @@ def read_tex(src, skip_envs=()):
         return c
     elif c.startswith('$'):
         name = '$$' if c.startswith('$$') else '$'
-        expr = TexEnv(name, [], nobegin=True)
         return read_math_env(src, expr)
     elif c.startswith('\[') or c.startswith("\("):
         if c.startswith('\['):
             name = 'displaymath'
-            begin = '\['
             end = '\]'
         else:
-            name = "math"
             begin = "\("
-            end = "\)"
 
         expr = TexEnv(name, [], nobegin=True, begin=begin, end=end)
         return read_math_env(src, expr)
@@ -258,8 +254,6 @@ def read_tex(src, skip_envs=()):
             mode, expr, _ = 'begin', TexEnv(src.peek(1)), src.forward(3)
         else:
             mode, expr = 'command', TexCmd(command)
-
-        expr.args = read_args(src, expr.args)
 
         if mode == 'begin':
             read_env(src, expr, skip_envs=skip_envs)
